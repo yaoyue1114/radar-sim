@@ -1,0 +1,186 @@
+num_scenes: 3
+scenes:
+- duration_s: 1.0
+  num_targets: 4
+  radar_params:
+    bandwidth_hz: 50000000.0
+    freq_hz: 10000000000.0
+    num_pulses: 64
+    prf_hz: 1000.0
+    pulse_width_s: 1.0e-05
+    wavelength_m: 0.03
+  scene_config:
+    num_targets_range:
+    - 1
+    - 4
+    range_range_m:
+    - 20000.0
+    - 80000.0
+    rcs_model: swerling_1
+    rcs_range_m2:
+    - 5
+    - 50
+    trajectory_model: constant_velocity
+    velocity_range_ms:
+    - 100
+    - 400
+  targets:
+  - initial_radial_velocity_ms: !!python/object/apply:numpy._core.multiarray.scalar
+    - &id001 !!python/object/apply:numpy.dtype
+      args:
+      - f8
+      - false
+      - true
+      state: !!python/tuple
+      - 3
+      - <
+      - null
+      - null
+      - null
+      - -1
+      - -1
+      - 0
+    - !!binary |
+      L/uJaNqvYsA=
+    initial_range_m: !!python/object/apply:numpy._core.multiarray.scalar
+    - *id001
+    - !!binary |
+      V9NVuyc+60A=
+    initial_speed_ms: !!python/object/apply:numpy._core.multiarray.scalar
+    - *id001
+    - !!binary |
+      REPLwfjfeEA=
+    mean_rcs_m2: 45.96527215829538
+    motion_model: constant_velocity
+    num_frames: 101
+    rcs_model: swerling_1
+  - initial_radial_velocity_ms: !!python/object/apply:numpy._core.multiarray.scalar
+    - *id001
+    - !!binary |
+      f/6AVD+/XcA=
+    initial_range_m: !!python/object/apply:numpy._core.multiarray.scalar
+    - *id001
+    - !!binary |
+      L44Uiijt7UA=
+    initial_speed_ms: !!python/object/apply:numpy._core.multiarray.scalar
+    - *id001
+    - !!binary |
+      xtmylYM0Z0A=
+    mean_rcs_m2: 31.99605229095228
+    motion_model: constant_velocity
+    num_frames: 101
+    rcs_model: swerling_1
+  - initial_radial_velocity_ms: !!python/object/apply:numpy._core.multiarray.scalar
+    - *id001
+    - !!binary |
+      dNB6msWvdMA=
+    initial_range_m: !!python/object/apply:numpy._core.multiarray.scalar
+    - *id001
+    - !!binary |
+      5FK/XFxy6UA=
+    initial_speed_ms: !!python/object/apply:numpy._core.multiarray.scalar
+    - *id001
+    - !!binary |
+      h7zMpDCcdUA=
+    mean_rcs_m2: 49.037986461630176
+    motion_model: constant_velocity
+    num_frames: 101
+    rcs_model: swerling_1
+  - initial_radial_velocity_ms: !!python/object/apply:numpy._core.multiarray.scalar
+    - *id001
+    - !!binary |
+      nacpuL6racA=
+    initial_range_m: !!python/object/apply:numpy._core.multiarray.scalar
+    - *id001
+    - !!binary |
+      vkd2pcJL5UA=
+    initial_speed_ms: !!python/object/apply:numpy._core.multiarray.scalar
+    - *id001
+    - !!binary |
+      7JBjgPFEdUA=
+    mean_rcs_m2: 22.539430970428104
+    motion_model: constant_velocity
+    num_frames: 101
+    rcs_model: swerling_1
+- duration_s: 1.0
+  num_targets: 1
+  radar_params:
+    bandwidth_hz: 50000000.0
+    freq_hz: 10000000000.0
+    num_pulses: 64
+    prf_hz: 1000.0
+    pulse_width_s: 1.0e-05
+    wavelength_m: 0.03
+  scene_config:
+    num_targets_range:
+    - 1
+    - 4
+    range_range_m:
+    - 20000.0
+    - 80000.0
+    rcs_model: swerling_1
+    rcs_range_m2:
+    - 5
+    - 50
+    trajectory_model: constant_velocity
+    velocity_range_ms:
+    - 100
+    - 400
+  targets:
+  - initial_radial_velocity_ms: !!python/object/apply:numpy._core.multiarray.scalar
+    - *id001
+    - !!binary |
+      pzivbrq+bcA=
+    initial_range_m: !!python/object/apply:numpy._core.multiarray.scalar
+    - *id001
+    - !!binary |
+      wRhVWGY37UA=
+    initial_speed_ms: !!python/object/apply:numpy._core.multiarray.scalar
+    - *id001
+    - !!binary |
+      XQllCFoBcUA=
+    mean_rcs_m2: 21.840926625648827
+    motion_model: constant_velocity
+    num_frames: 101
+    rcs_model: swerling_1
+- duration_s: 1.0
+  num_targets: 1
+  radar_params:
+    bandwidth_hz: 50000000.0
+    freq_hz: 10000000000.0
+    num_pulses: 64
+    prf_hz: 1000.0
+    pulse_width_s: 1.0e-05
+    wavelength_m: 0.03
+  scene_config:
+    num_targets_range:
+    - 1
+    - 4
+    range_range_m:
+    - 20000.0
+    - 80000.0
+    rcs_model: swerling_1
+    rcs_range_m2:
+    - 5
+    - 50
+    trajectory_model: constant_velocity
+    velocity_range_ms:
+    - 100
+    - 400
+  targets:
+  - initial_radial_velocity_ms: !!python/object/apply:numpy._core.multiarray.scalar
+    - *id001
+    - !!binary |
+      WYhFcDbfccA=
+    initial_range_m: !!python/object/apply:numpy._core.multiarray.scalar
+    - *id001
+    - !!binary |
+      XSmDA3Qr6kA=
+    initial_speed_ms: !!python/object/apply:numpy._core.multiarray.scalar
+    - *id001
+    - !!binary |
+      2vvUTzVgdEA=
+    mean_rcs_m2: 36.27595255528436
+    motion_model: constant_velocity
+    num_frames: 101
+    rcs_model: swerling_1

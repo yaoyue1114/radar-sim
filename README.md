@@ -1,165 +1,117 @@
 # Radar Sim — 雷达信号处理仿真平台
 
-从零搭建的雷达信号处理仿真环境，用 Python (numpy/scipy) 验证雷达理论知识。
+从零搭建的雷达信号处理仿真环境，包含：
+- **可视化教学层**（19 张原理图解）
+- **目标模型 + 场景编排器**（批量仿真数据生成）
+- **端到端仿真引擎**（发射→回波→处理→检测→真值）
+- **理论验证知识库**（19 个 demo 模块，81 项验证全通过）
 
-## 设计原则
-
-1. **验证驱动**：每个模块必须有 `validate()` 函数，对比理论值和仿真值
-2. **渐进叠加**：从单脉冲开始，逐步加入脉压、多普勒、CFAR、跟踪
-3. **零外部依赖**：只用 numpy/scipy/matplotlib，不依赖雷达仿真框架
-4. **知识库联动**：每个仿真模块对应 radar-knowledge-base 中的理论笔记
+最终目标：用仿真数据训练 ML 算法，优化雷达检测性能。
 
 ## 快速开始
 
+### ① 可视化教程（建立直观认知）
+
 ```bash
-pip install -r requirements.txt
-python 01_signal_chain/s01_radar_equation.py          # 雷达方程与 SNR
-python 01_signal_chain/s02_lfm_pulse_compression.py   # LFM 脉冲压缩
-python 04_phased_array/s10_array_beamforming.py       # 阵列波束形成
-python 04_phased_array/s12_doa_estimation.py          # MUSIC/ESPRIT 角度估计
-python 05_clutter_stap/s13_clutter_model.py           # 杂波 RCS 与杂波谱
-python 05_clutter_stap/s14_stap_processing.py         # MTI/STAP 处理
-python 06_mimo_waveform/s15_mimo_virtual_array.py     # MIMO 虚拟阵列
-python 06_mimo_waveform/s16_waveform_design.py        # 波形设计
-python 07_distributed_deep/s17_quasi_coherent.py      # 准相参积累
-python 07_distributed_deep/s18_multi_station_fusion.py # 多站定位
-python 07_distributed_deep/s19_sync_protocol.py       # PTP 同步
+pip install -r requirements.txt pyyaml
+python tutorials/run_all.py                # 一键生成 19 张教学图片
+python tutorials/01_antenna_basics.py      # 天线方向图、栅瓣、波束扫描
+python tutorials/02_waveform_pulse.py      # LFM 波形时频域、脉冲压缩
+python tutorials/03_workflow.py            # 完整雷达工作流程
+python tutorials/04_key_concepts.py        # SNR/模糊/CFAR 概念专题
+```
+
+图片输出到 `output/tutorials/` 目录。
+
+### ② 运行仿真引擎
+
+```bash
+python lib/target_model.py                 # 目标运动模型验证 (10/10 PASS)
+python lib/scene_manager.py                # 场景编排器验证 (5/5 PASS)
+python simulator/radar_simulator.py        # 端到端仿真器验证 (5/5 PASS)
+```
+
+### ③ 理论学习（对照 demo）
+
+```bash
+python demo/01_signal_chain/s05_single_pulse_chain.py   # 基础信号链
+python demo/04_phased_array/s10_array_beamforming.py    # 阵列波束形成
+python demo/05_clutter_stap/s14_stap_processing.py      # STAP 处理
+python demo/06_mimo_waveform/s15_mimo_virtual_array.py  # MIMO 虚拟阵列
 ```
 
 ## 项目结构
 
 ```
 radar-sim/
-  README.md
-  requirements.txt
-  lib/                              # 共享工具库
-    __init__.py
-    signal_utils.py                 # 信号生成、FFT、窗函数
-    radar_params.py                 # 雷达参数数据类
-    validation.py                   # 验证工具（对比理论值）
-  01_signal_chain/                  # 阶段一：基础信号链
-    s01_radar_equation.py           # 雷达方程与 SNR
-    s02_lfm_pulse_compression.py    # LFM 波形与脉冲压缩
-    s03_doppler_processing.py       # 多普勒处理与 MTD
-    s04_cfar_detection.py           # CFAR 检测
-    s05_single_pulse_chain.py       # 端到端串联
-  02_distributed_coherent/          # 阶段二：分布式相参
-    s06_coherent_integration.py     # 相参积累仿真
-    s07_sync_error_impact.py        # 同步误差影响量化
-  03_software_engineering/          # 阶段三：软件工程
-    s08_pipeline_framework.py       # 处理流水线框架
-    s09_middleware_prototype.py      # 中间件原型
-  04_phased_array/                  # 阶段四：相控阵
-    s10_array_beamforming.py        # 阵列波束形成
-    s11_adaptive_beamforming.py     # 自适应波束形成
-    s12_doa_estimation.py           # MUSIC/ESPRIT 角度估计
-  05_clutter_stap/                  # 阶段五：杂波建模与 STAP
-    s13_clutter_model.py            # 地面杂波 RCS、杂波谱建模
-    s14_stap_processing.py          # MTI 滤波、空时自适应处理
-  06_mimo_waveform/                 # 阶段六：MIMO 雷达与波形分集
-    s15_mimo_virtual_array.py       # 正交波形分集，虚拟孔径扩展
-    s16_waveform_design.py          # OFDM/相位编码波形互相关
-  07_distributed_deep/              # 阶段七：分布式相参深化
-    s17_quasi_coherent.py           # 准相参 vs 全相参性能对比
-    s18_multi_station_fusion.py     # 多站定位融合
-    s19_sync_protocol.py            # PTP 协议状态机建模
-  output/                           # 生成的验证图像
+├── lib/                    # 核心工具库
+│   ├── radar_params.py     # 雷达参数（物理常量、计算属性）
+│   ├── signal_utils.py     # 信号工具（LFM波形、匹配滤波、窗函数）
+│   ├── validation.py       # 验证框架（理论值 vs 仿真值）
+│   ├── target_model.py     # 目标模型（CV/CA/CT运动、Swerling RCS）
+│   └── scene_manager.py    # 场景编排器（随机多目标场景生成）
+├── simulator/              # 仿真引擎
+│   └── radar_simulator.py  # 端到端仿真器（场景→回波→处理→检测）
+├── visualization/          # 可视化教学模块
+│   ├── antenna_viz.py      # 天线方向图、阵列干涉、栅瓣、波束扫描 (v01~v06)
+│   ├── waveform_viz.py     # LFM波形时频域、脉冲压缩对比 (v07~v11)
+│   ├── workflow_viz.py     # 雷达工作流程、信号流转 (v12~v14)
+│   └── concepts_viz.py     # SNR分解、脉压增益、模糊效应、CFAR (v15~v19)
+├── tutorials/              # 交互式教程（按认知顺序排列）
+│   ├── 01_antenna_basics.py
+│   ├── 02_waveform_pulse.py
+│   ├── 03_workflow.py
+│   ├── 04_key_concepts.py
+│   └── run_all.py
+├── scenarios/              # 场景配置（YAML）
+── demo/                   # 理论验证知识库（7阶段、19文件、81项PASS）
+│   ├── 01_signal_chain/    # 基础信号链（雷达方程/脉压/多普勒/CFAR）
+│   ├── 02_distributed_coherent/  # 分布式相参
+│   ├── 03_software_engineering/  # 软件工程（流水线/中间件）
+│   ├── 04_phased_array/    # 相控阵（波束形成/自适应/DOA）
+│   ├── 05_clutter_stap/    # 杂波与STAP
+│   ├── 06_mimo_waveform/   # MIMO雷达与波形分集
+│   └── 07_distributed_deep/    # 分布式深化（准相参/多站融合/PTP）
+├── processing/             # 信号处理算法（开发中）
+├── ml/                     # ML训练框架（开发中）
+└── output/                 # 输出图片/数据
+    └── tutorials/          # 19张教学图片
 ```
 
-## 模块说明
+## 命名规范
 
-### 阶段一：单脉冲雷达信号链（验证基础知识）
+| 类型 | 规范 | 示例 |
+|------|------|------|
+| 模块 | `snake_case.py` | `scene_manager.py` |
+| 类 | `PascalCase` | `RadarSimulator` |
+| 函数 | `snake_case()` | `generate_lfm()` |
+| 常量 | `UPPER_CASE` | `SPEED_OF_LIGHT` |
+| 私有 | `_leading_underscore` | `_waveform` |
+| 可视化 | `*_viz.py` | `antenna_viz.py` |
+| 教程 | `NN_topic.py` | `01_antenna_basics.py` |
 
-| 模块 | 文件 | 验证目标 |
-|------|------|---------|
-| s01 | radar_equation.py | 雷达方程：R_max、SNR vs 距离曲线 |
-| s02 | lfm_pulse_compression.py | LFM 波形：匹配滤波、距离分辨率、脉冲增益 |
-| s03 | doppler_processing.py | 多普勒：MTD、速度分辨率、Range-Doppler Map |
-| s04 | cfar_detection.py | CFAR：虚警率 Pfa、检测概率 Pd |
-| s05 | single_pulse_chain.py | 端到端：发射→回波→脉压→多普勒→检测 |
+## 验证体系
 
-### 阶段二：分布式雷达相参仿真（验证核心知识）
-
-| 模块 | 文件 | 验证目标 |
-|------|------|---------|
-| s06 | coherent_integration.py | 相参积累：SNR 增益 = 10·log10(N) dB |
-| s07 | sync_error_impact.py | 同步误差：相位误差→相干因子衰减 |
-
-### 阶段三：软件工程实践（验证工程知识）
-
-| 模块 | 文件 | 验证目标 |
-|------|------|---------|
-| s08 | pipeline_framework.py | 生产者-消费者流水线 |
-| s09 | middleware_prototype.py | ZeroMQ 节点间数据分发 |
-
-## 验证方法
-
-每个模块的 `validate()` 函数输出 PASS/FAIL + 具体数值对比：
+每个模块都有 `validate()` 函数，输出 PASS/FAIL：
 
 ```
-=== s01 雷达方程验证 ===
-[PASS] 最大探测距离: 理论 157.2 km, 仿真 157.2 km, 误差 0.00%
-[PASS] SNR@100km: 理论 18.3 dB, 仿真 18.3 dB, 误差 0.02 dB
+=== 雷达仿真器 验证 ===
+[PASS] 单场景-输出结构完整: 理论 1.0000, 仿真 1.0000
+[PASS] 单场景-IQ 数据维度: 理论 4266688.0000 元素, 仿真 4266688.0000 元素
+[PASS] 单场景-检测到目标: 理论 1.0000, 仿真 1.0000
+[PASS] 批量仿真-场景数量: 理论 3.0000 个, 仿真 3.0000 个
+[PASS] 批量仿真-场景独立性: 理论 10.0000 m², 仿真 6.8594 m²
 === 全部通过 ===
 ```
 
-任何 FAIL 都意味着理论理解有偏差，需要回到 radar-knowledge-base 修正。
+## 详细文档
 
-## 实施进度
+完整的项目架构说明、模块依赖关系、浏览指南见 [PROJECT_STRUCTURE.md](./PROJECT_STRUCTURE.md)。
 
-- [x] lib/ 共享工具（3 文件）
-- [x] s01 雷达方程与 SNR（4/4 PASS）
-- [x] s02 LFM 脉冲压缩（5/5 PASS）
-- [x] s03 多普勒处理（3/3 PASS）
-- [x] s04 CFAR 检测（3/3 PASS）
-- [x] s05 端到端串联（4/4 PASS）
-- [x] s06 相参积累（12/12 PASS）
-- [x] s07 同步误差量化（8/8 PASS）
-- [x] s08 流水线框架（4/4 PASS）
-- [x] s09 中间件原型（4/4 PASS）
-- [x] s10 阵列波束形成（4/4 PASS）
-- [x] s11 自适应波束形成（4/4 PASS）
-- [x] s12 MUSIC/ESPRIT 角度估计（4/4 PASS）
-- [x] s13 杂波 RCS 与杂波谱建模（4/4 PASS）
-- [x] s14 MTI/STAP 处理（4/4 PASS）
-- [x] s15 MIMO 虚拟阵列（6/6 PASS）
-- [x] s16 波形设计（4/4 PASS）
-- [x] s17 准相参积累（4/4 PASS）
-- [x] s18 多站定位融合（4/4 PASS）
-- [x] s19 PTP 同步协议（4/4 PASS）
+## 开发路线
 
-**总计 81/81 验证项全部 PASS**
-
----
-
-## 后续探索路线图
-
-### 阶段四：相控阵波束形成（空间维）
-
-| 模块 | 文件 | 验证目标 | 状态 |
-|------|------|---------|------|
-| s10 | array_beamforming.py | ULA 方向图、波束指向、旁瓣控制 | ✅ 4/4 PASS |
-| s11 | adaptive_beamforming.py | MVDR/Capon 波束形成，干扰抑制 | ✅ 4/4 PASS |
-| s12 | doa_estimation.py | MUSIC/ESPRIT 角度估计 | ✅ 4/4 PASS |
-
-### 阶段五：杂波建模与抑制
-
-| 模块 | 文件 | 验证目标 | 状态 |
-|------|------|---------|------|
-| s13 | clutter_model.py | 地面杂波 RCS、杂波谱建模 | ✅ 4/4 PASS |
-| s14 | stap_processing.py | MTI 滤波、空时自适应处理 | ✅ 4/4 PASS |
-
-### 阶段六：MIMO 雷达与波形分集
-
-| 模块 | 文件 | 验证目标 | 状态 |
-|------|------|---------|------|
-| s15 | mimo_virtual_array.py | 正交波形分集，虚拟孔径扩展 | ✅ 6/6 PASS |
-| s16 | waveform_design.py | OFDM/相位编码波形互相关 | ✅ 4/4 PASS |
-
-### 阶段七：分布式相参深化
-
-| 模块 | 文件 | 验证目标 | 状态 |
-|------|------|---------|------|
-| s17 | quasi_coherent.py | 准相参 vs 全相参性能对比 | ✅ 4/4 PASS |
-| s18 | multi_station_fusion.py | 多站定位融合 | ✅ 4/4 PASS |
-| s19 | sync_protocol.py | PTP 协议状态机建模 | ✅ 4/4 PASS |
+- [x] 第一阶段：可视化教学层 + 目标模型 + 仿真引擎
+- [ ] 第二阶段：信号处理算法重构 + 批量数据生成
+- [ ] 第三阶段：ML 训练框架（PyTorch CNN 检测器）
+- [ ] 第四阶段：杂波环境仿真 + STAP
+- [ ] 第五阶段：目标跟踪（KF/EKF）+ 端到端闭环

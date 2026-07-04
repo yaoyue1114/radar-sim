@@ -1,7 +1,13 @@
 __pycache__/
 *.pyc
-output/*.png
-output/*.npz
+# Generated outputs
+output/**/*.png
+output/**/*.npz
+output/**/*.csv
+output/**/*.pdf
+
+# Keep directory structure
+!output/**/.gitkeep
 .venv/
 
 # IDE
